@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17324d">
+<title>Passtela Care – Invoice Creator</title>
+<style>
+:root{--navy:#17324d;--blue:#176b87;--ink:#202b35;--muted:#667783;--line:#d8e1e7;--bg:#f1f5f7;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:12px max(14px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:16px;font-weight:800;color:var(--navy)}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:3px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:0;border-radius:8px;padding:10px 13px;min-height:40px;font-size:12px;font-weight:750;cursor:pointer;background:#eaf0f3;color:var(--navy);touch-action:manipulation}
+.btn.primary{background:var(--blue);color:white}.btn.dark{background:var(--navy);color:#fff}.btn:disabled{opacity:.55;cursor:wait}
+.workspace{max-width:1500px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.panel-head{padding:14px 16px;background:#fbfcfd;border-bottom:1px solid var(--line)}.panel-head h2{margin:0;font-size:15px;color:var(--navy)}.panel-head p{margin:5px 0 0;color:var(--muted);font-size:11px}
+.formbody{padding:15px;max-height:calc(100dvh - 125px);overflow:auto}
+.section{margin-bottom:19px}.section h3{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #e8eef1}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{min-width:0}.field.full{grid-column:1/-1}
+label{display:block;font-size:11px;font-weight:700;color:#536371;margin-bottom:5px}
+input,textarea,select{width:100%;min-width:0;border:1px solid #cfd9df;border-radius:7px;padding:11px 10px;background:#fff;color:var(--ink);outline:none;font-size:14px;min-height:42px}
+textarea{resize:vertical;min-height:64px;line-height:1.4}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #176b8718}
+.items-editor{display:grid;gap:10px}.item-edit{border:1px solid var(--line);border-radius:9px;padding:10px;background:#fbfcfd}
+.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;font-weight:750;color:var(--navy)}
+.item-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item-grid .wide{grid-column:1/-1}
+.remove{border:0;background:#fff0f0;color:#a33333;border-radius:6px;padding:7px 10px;cursor:pointer}
+.add{width:100%;border:1px dashed #8baab8;background:#f3fafb;color:var(--blue);padding:11px;border-radius:8px;font-weight:750;cursor:pointer;margin-top:9px}
+.preview-wrap{padding:20px;background:#e9eef1;overflow:auto}
+.invoice{width:210mm;min-height:297mm;margin:0 auto;background:var(--white);padding:15mm 14mm 13mm;box-shadow:0 5px 25px #172b3a20;color:#161d23;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.35;position:relative}
+.invoice-title{text-align:center;font-size:20px;font-weight:800;letter-spacing:1.6px;color:#172f46;margin:0 0 24px;padding-bottom:11px;border-bottom:2px solid var(--blue)}
+.meta-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;margin-bottom:18px}
+.to-label{font-size:11px;font-weight:700;color:#53616c;margin:3px 0 10px}.customer-name{font-size:14px;font-weight:800;color:#172f46;margin-bottom:8px}
+.address{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.meta-cell{border-bottom:1px solid #e2e8ec;padding:0 0 6px;min-width:0}
+.meta-label{font-size:9px;text-transform:uppercase;letter-spacing:.45px;color:#657581;margin-bottom:3px;font-weight:700}
+.meta-value{font-size:11px;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap;min-height:15px}
+.invoice-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px}
+.invoice-table th{background:#e8f2f5;color:#18384b;text-transform:uppercase;font-size:9px;letter-spacing:.25px;padding:9px 5px;border-top:1px solid #aebfc8;border-bottom:1px solid #aebfc8;text-align:left}
+.invoice-table td{padding:10px 5px;border-bottom:1px solid #dce4e8;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+.invoice-table th:nth-child(1),.invoice-table td:nth-child(1){width:6%;text-align:center}
+.invoice-table th:nth-child(2),.invoice-table td:nth-child(2){width:28%}
+.invoice-table th:nth-child(3),.invoice-table td:nth-child(3){width:17%}
+.invoice-table th:nth-child(4),.invoice-table td:nth-child(4){width:9%;text-align:center}
+.invoice-table th:nth-child(5),.invoice-table td:nth-child(5){width:13%;text-align:right}
+.invoice-table th:nth-child(6),.invoice-table td:nth-child(6){width:10%;text-align:center}
+.invoice-table th:nth-child(7),.invoice-table td:nth-child(7){width:17%;text-align:right}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+.total-row td{font-weight:800;background:#f7fafb;border-bottom:1px solid #aebfc8;padding-top:12px;padding-bottom:12px}
+.summary{display:flex;justify-content:flex-end;margin-top:12px}.summary-box{width:48%;min-width:230px}
+.sumline{display:flex;justify-content:space-between;gap:12px;padding:6px 8px;border-bottom:1px solid #e0e7eb}
+.sumline.grand{background:#e8f2f5;color:#17384b;font-size:14px;font-weight:800;border:1px solid #c4d8df;margin-top:5px;padding:10px 8px}
+.words{margin-top:20px;padding:11px 12px;border:1px solid #d6e0e5;border-radius:4px}
+.words-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:#657581;margin-bottom:5px}
+.words-value{font-size:11px;font-weight:700;text-transform:uppercase;line-height:1.5;overflow-wrap:anywhere}
+.eoe{font-size:9px;color:#687680;text-align:right;margin-top:5px}.footer-note{text-align:center;margin-top:55px;padding-top:12px;border-top:1px solid #e4eaed;font-style:italic;color:#425867;font-size:11px;overflow-wrap:anywhere}
+.mobile-tabs{display:none}
+.status{font-size:11px;color:var(--muted);padding:8px 2px 0;min-height:22px}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:10px;padding:0 10px}.preview-wrap{padding:12px}}
+@media(max-width:700px){
+ .topbar{position:relative;display:block;padding:12px 12px calc(10px + env(safe-area-inset-top))}
+ .brand{font-size:15px;margin-bottom:10px}
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .btn{width:100%;font-size:12px;padding:10px 7px}
+ .workspace{display:block;margin:10px auto;padding:0 9px}
+ .panel{border-radius:10px}
+ .mobile-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--line)}
+ .tab{border:0;border-radius:7px;padding:10px;font-size:13px;font-weight:750;background:#edf2f5;color:var(--navy)}
+ .tab.active{background:var(--navy);color:#fff}
+ .editor-panel,.preview-panel{display:none}
+ body.show-editor .editor-panel,body.show-preview .preview-panel{display:block}
+ .formbody{max-height:none;padding:13px}
+ .fields{grid-template-columns:1fr 1fr;gap:9px}
+ .field.full{grid-column:1/-1}
+ .preview-wrap{padding:8px;background:#dfe6ea;overflow:visible}
+ /* Scale the A4 page to the available phone width without changing its print dimensions. */
+ .invoice{width:100%;min-height:0;margin:0;padding:20px 16px 24px;box-shadow:0 2px 12px #172b3a18;font-size:10px}
+ .invoice-title{font-size:17px;margin-bottom:17px;padding-bottom:8px}
+ .meta-layout{grid-template-columns:1fr;gap:13px;margin-bottom:13px}
+ .meta-grid{grid-template-columns:1fr 1fr;gap:8px 10px}
+ .meta-label{font-size:8px}.meta-value{font-size:9px}
+ .customer-name{font-size:12px}.to-label{margin-bottom:6px}
+ .invoice-table{font-size:8px;margin-top:6px}
+ .invoice-table th{font-size:7px;padding:7px 3px;letter-spacing:0}
+ .invoice-table td{padding:7px 3px}
+ .invoice-table th:nth-child(3),.invoice-table td:nth-child(3){width:15%}
+ .invoice-table th:nth-child(5),.invoice-table td:nth-child(5){width:14%}
+ .invoice-table th:nth-child(6),.invoice-table td:nth-child(6){width:10%}
+ .invoice-table th:nth-child(7),.invoice-table td:nth-child(7){width:18%}
+ .summary-box{width:70%;min-width:0;font-size:9px}.sumline{padding:5px 6px}.sumline.grand{font-size:12px;padding:8px 6px}
+ .words{margin-top:14px;padding:9px}.words-label{font-size:8px}.words-value{font-size:9px}
+ .footer-note{margin-top:35px;font-size:9px}
+}
+@media(max-width:380px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.actions{grid-template-columns:1fr 1fr}.invoice{padding:16px 11px 20px}.invoice-table{font-size:7px}}
+@page{size:A4;margin:0}
+@media print{
+ html,body{width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ .topbar,.mobile-tabs,.editor-panel,.panel-head{display:none!important}
+ .workspace{display:block!important;margin:0!important;padding:0!important;max-width:none!important}
+ .preview-panel{display:block!important;border:0!important;border-radius:0!important;overflow:visible!important}
+ .preview-wrap{display:block!important;padding:0!important;margin:0!important;background:#fff!important;overflow:visible!important}
+ .invoice{display:block!important;width:210mm!important;min-height:297mm!important;margin:0!important;padding:15mm 14mm 13mm!important;box-shadow:none!important;border:0!important;font-size:11.5px!important}
+ .invoice-title{font-size:20px!important}.meta-layout{grid-template-columns:1.15fr 1fr!important;gap:26px!important}
+ .meta-grid{grid-template-columns:1fr 1fr!important}.invoice-table{font-size:11.5px!important}
+ .invoice-table th{font-size:9px!important;padding:9px 5px!important}.invoice-table td{padding:10px 5px!important}
+ .summary-box{width:48%!important;min-width:230px!important}.footer-note{margin-top:55px!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body class="show-editor">
+<header class="topbar">
+ <div class="brand">PASSTELA CARE <small>Service invoice creator · Mobile + desktop</small></div>
+ <div class="actions">
+  <button class="btn" id="resetBtn" type="button">Reset</button>
+  <button class="btn" id="previewBtn" type="button">Preview</button>
+  <button class="btn dark" id="printBtn" type="button">Print</button>
+  <button class="btn primary" id="downloadBtn" type="button">Download PDF</button>
+  <button class="btn" id="shareBtn" type="button">Share PDF</button>
+ </div>
+</header>
+<main class="workspace">
+ <section class="panel editor-panel">
+  <div class="mobile-tabs"><button class="tab active" id="editTab" type="button">Edit details</button><button class="tab" id="viewTab" type="button">Invoice preview</button></div>
+  <div class="panel-head"><h2>Invoice details</h2><p>Enter your details. The invoice preview updates automatically.</p></div>
+  <div class="formbody">
+   <div class="section"><h3>Invoice information</h3><div class="fields">
+    <div class="field"><label>Invoice number</label><input data-bind="invoiceNo" placeholder="e.g. PC/2026/001"></div>
+    <div class="field"><label>Invoice date</label><input data-bind="date" type="date"></div>
+    <div class="field"><label>Service type</label><input data-bind="serviceType" placeholder="Equipment Rental"></div>
+    <div class="field"><label>Patient gender</label><select data-bind="gender"><option>Female</option><option>Male</option><option>Other</option><option>Not specified</option></select></div>
+    <div class="field"><label>Patient age</label><input data-bind="age" placeholder="e.g. 65"></div>
+    <div class="field"><label>Contact number</label><input data-bind="phone" placeholder="+91"></div>
+    <div class="field"><label>Email ID</label><input data-bind="email" type="email" placeholder="Email address"></div>
+    <div class="field"><label>Billing month</label><input data-bind="billingMonth" placeholder="DECEMBER - 2026"></div>
+   </div></div>
+   <div class="section"><h3>Customer details</h3><div class="fields">
+    <div class="field full"><label>Customer / Patient name</label><input data-bind="customer" placeholder="Full name"></div>
+    <div class="field full"><label>Address</label><textarea data-bind="address" placeholder="Full billing address"></textarea></div>
+    <div class="field"><label>Advance payment (₹)</label><input data-bind="advance" type="number" min="0" step="0.01"></div>
+    <div class="field"><label>Previous due amount (₹)</label><input data-bind="previousDue" type="number" min="0" step="0.01"></div>
+   </div></div>
+   <div class="section"><h3>Rental / service items</h3><div id="itemsEditor" class="items-editor"></div><button class="add" id="addItem" type="button">+ Add another item</button></div>
+   <div class="section"><h3>Bill summary</h3><div class="fields">
+    <div class="field"><label>Discount (₹)</label><input data-bind="discount" type="number" min="0" step="0.01"></div>
+    <div class="field"><label>Additional charges (₹)</label><input data-bind="extra" type="number" min="0" step="0.01"></div>
+    <div class="field full"><label>Amount in words (auto-generated; editable)</label><textarea data-bind="words"></textarea></div>
+    <div class="field full"><label>Closing message</label><input data-bind="closing"></div>
+   </div></div>
+  </div>
+ </section>
+ <section class="panel preview-panel" id="previewPanel">
+  <div class="mobile-tabs"><button class="tab" id="editTab2" type="button">Edit details</button><button class="tab active" id="viewTab2" type="button">Invoice preview</button></div>
+  <div class="panel-head"><h2>Live invoice preview</h2><p>A4 page layout · Check the invoice before sharing or printing.</p></div>
+  <div class="preview-wrap"><article class="invoice" id="invoice">
+   <h1 class="invoice-title">SERVICE INVOICE</h1>
+   <div class="meta-layout">
+    <div><div class="to-label">TO,</div><div class="customer-name" id="pCustomer"></div><div class="address" id="pAddress"></div></div>
+    <div class="meta-grid" id="metaGrid"></div>
+   </div>
+   <table class="invoice-table"><thead><tr><th>S.N.</th><th>Description</th><th>Duration</th><th>Qty.</th><th>Rate (₹)</th><th>Per</th><th>Amount (₹)</th></tr></thead><tbody id="pItems"></tbody><tfoot><tr class="total-row"><td></td><td colspan="5">Total</td><td class="num" id="pSubtotal">₹0.00</td></tr></tfoot></table>
+   <div class="summary"><div class="summary-box">
+    <div class="sumline"><span>Additional charges</span><strong id="pExtra">₹0.00</strong></div>
+    <div class="sumline"><span>Discount</span><strong id="pDiscount">₹0.00</strong></div>
+    <div class="sumline"><span>Advance payment</span><strong id="pAdvance">₹0.00</strong></div>
+    <div class="sumline"><span>Previous due</span><strong id="pDue">₹0.00</strong></div>
+    <div class="sumline grand"><span>Net payable</span><span id="pTotal">₹0.00</span></div>
+   </div></div>
+   <div class="words"><div class="words-label">Amount chargeable (in words)</div><div class="words-value" id="pWords"></div></div>
+   <div class="eoe">E. &amp; O.E.</div><div class="footer-note" id="pClosing"></div>
+  </article></div>
+ </section>
+</main>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<!-- PDF export/share libraries are loaded from jsDelivr. Printing remains available if offline. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), fields={};
+document.querySelectorAll('[data-bind]').forEach(el=>fields[el.dataset.bind]=el);
+const sample={invoiceNo:'',date:'2026-12-08',serviceType:'Equipment Rental',gender:'Female',age:'',phone:'+91 7016019803',email:'',billingMonth:'DECEMBER - 2026',customer:'Kamalaben Mistry',address:'401 Shree Sharan Apartments, next to Mahalaxmi Mandir, Paldi 380007',advance:'0',previousDue:'0',discount:'0',extra:'0',words:'',closing:'May you be blessed with good health and a quick recovery.'};
+const sampleItems=[{description:'INFUSION PUMP',duration:'05 DAYS',qty:'1',rate:'250',per:'PER DAY'},{description:'OXYGEN CONCENTRATOR 10L',duration:'05 DAYS',qty:'1',rate:'400',per:'PER DAY'},{description:'AUTO BI-PAP',duration:'05 DAYS',qty:'1',rate:'600',per:'PER DAY'}];
+let items=JSON.parse(JSON.stringify(sampleItems));
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=v=>Math.max(0,Number(v)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function durationDays(v){const m=String(v||'').match(/\d+/);return m&&/day/i.test(v)?Math.max(1,Number(m[0])):1}
+function itemAmount(x){return num(x.qty)*num(x.rate)*durationDays(x.duration)}
+function numberWords(n){n=Math.round(Math.abs(n));if(!n)return'ZERO RUPEES ONLY';const one=['','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN','SIXTEEN','SEVENTEEN','EIGHTEEN','NINETEEN'],ten=['','','TWENTY','THIRTY','FORTY','FIFTY','SIXTY','SEVENTY','EIGHTY','NINETY'];function part(x){let s='';if(x>=100){s+=one[Math.floor(x/100)]+' HUNDRED ';x%=100}if(x>=20){s+=ten[Math.floor(x/10)]+' ';x%=10}if(x)s+=one[x]+' ';return s}let out='';for(const[v,l]of[[10000000,'CRORE'],[100000,'LAKH'],[1000,'THOUSAND'],[1,'']])if(n>=v){out+=part(Math.floor(n/v))+l+' ';n%=v}return out.trim()+' RUPEES ONLY'}
+function totals(){const subtotal=items.reduce((s,x)=>s+itemAmount(x),0),extra=num(fields.extra.value),discount=num(fields.discount.value),advance=num(fields.advance.value),due=num(fields.previousDue.value);return{subtotal,extra,discount,advance,due,total:Math.max(0,subtotal+extra+due-discount-advance)}}
+function formatDate(v){if(!v)return'';const[y,m,d]=v.split('-');return`${d}-${m}-${y}`}
+function renderEditor(){$('#itemsEditor').innerHTML='';items.forEach((x,i)=>{const c=document.createElement('div');c.className='item-edit';c.innerHTML=`<div class="item-top"><span>Item ${i+1}</span><button class="remove" type="button" data-remove="${i}">Remove</button></div><div class="item-grid"><div class="wide"><label>Description</label><input data-item="${i}" data-key="description" value="${esc(x.description)}"></div><div><label>Duration</label><input data-item="${i}" data-key="duration" value="${esc(x.duration)}" placeholder="5 DAYS"></div><div><label>Quantity</label><input data-item="${i}" data-key="qty" type="number" min="0" step="1" value="${esc(x.qty)}"></div><div><label>Rate (₹)</label><input data-item="${i}" data-key="rate" type="number" min="0" step="0.01" value="${esc(x.rate)}"></div><div><label>Rate unit</label><input data-item="${i}" data-key="per" value="${esc(x.per)}" placeholder="PER DAY"></div></div>`;$('#itemsEditor').appendChild(c)})}
+function update(){const t=totals();$('#pCustomer').textContent=fields.customer.value||'Customer name';$('#pAddress').textContent=fields.address.value;const meta=[['Invoice No.',fields.invoiceNo.value],['Dated',formatDate(fields.date.value)],['Service Type',fields.serviceType.value],['Patient’s Gender',fields.gender.value],['Patient’s age',fields.age.value?fields.age.value+' yrs':''],['Contact Number',fields.phone.value],['Email ID',fields.email.value],['Billing Month',fields.billingMonth.value],['Advance Payment',money(fields.advance.value)],['Previous Due Amount',money(fields.previousDue.value)]];$('#metaGrid').innerHTML=meta.map(([a,b])=>`<div class="meta-cell"><div class="meta-label">${esc(a)}</div><div class="meta-value">${esc(b||'—')}</div></div>`).join('');$('#pItems').innerHTML=items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.description||'—')}</td><td>${esc(x.duration||'—')}</td><td>${esc(x.qty||'0')}</td><td class="num">${money(x.rate)}</td><td>${esc(x.per||'—')}</td><td class="num">${money(itemAmount(x))}</td></tr>`).join('');$('#pSubtotal').textContent=money(t.subtotal);$('#pExtra').textContent=money(t.extra);$('#pDiscount').textContent=money(t.discount);$('#pAdvance').textContent=money(t.advance);$('#pDue').textContent=money(t.due);$('#pTotal').textContent=money(t.total);if(fields.words.dataset.edited!=='1')fields.words.value=numberWords(t.total);$('#pWords').textContent=fields.words.value||numberWords(t.total);$('#pClosing').textContent=fields.closing.value}
+function switchView(view){document.body.classList.toggle('show-editor',view==='editor');document.body.classList.toggle('show-preview',view==='preview');['editTab','editTab2'].forEach(id=>{const e=$('#'+id);if(e)e.classList.toggle('active',view==='editor')});['viewTab','viewTab2'].forEach(id=>{const e=$('#'+id);if(e)e.classList.toggle('active',view==='preview')});window.scrollTo({top:0,behavior:'smooth'})}
+Object.values(fields).forEach(el=>el.addEventListener('input',()=>{if(el===fields.words)el.dataset.edited='1';update()}));
+$('#itemsEditor').addEventListener('input',e=>{const i=e.target.dataset.item,k=e.target.dataset.key;if(i!==undefined&&k){items[+i][k]=e.target.value;update()}});
+$('#itemsEditor').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){items.splice(+e.target.dataset.remove,1);renderEditor();update()}});
+$('#addItem').addEventListener('click',()=>{items.push({description:'',duration:'',qty:'1',rate:'0',per:'PER DAY'});renderEditor();update()});
+['editTab','editTab2'].forEach(id=>$('#'+id).addEventListener('click',()=>switchView('editor')));['viewTab','viewTab2'].forEach(id=>$('#'+id).addEventListener('click',()=>switchView('preview')));
+$('#previewBtn').addEventListener('click',()=>switchView('preview'));
+$('#resetBtn').addEventListener('click',()=>{Object.entries(sample).forEach(([k,v])=>{fields[k].value=v;delete fields[k].dataset.edited});items=JSON.parse(JSON.stringify(sampleItems));renderEditor();update();switchView('editor')});
+$('#printBtn').addEventListener('click',()=>{switchView('preview');setTimeout(()=>window.print(),250)});
+function filename(){const name=(fields.customer.value||'Customer').trim().replace(/[^a-z0-9-_]+/gi,'_');return`Passtela_Invoice_${name}_${fields.date.value||'date'}.pdf`}
+async function makePDF(){if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error('PDF tools did not load. Connect to the internet and reload, or use Print.');const el=$('#invoice');const canvas=await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:el.scrollWidth,windowHeight:el.scrollHeight});const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});const pageW=210,pageH=297;const img=canvas.toDataURL('image/jpeg',0.94);const imgH=canvas.height*pageW/canvas.width;let y=0,remaining=imgH;while(remaining>0){if(y>0)pdf.addPage();const sliceH=Math.min(pageH,remaining);pdf.addImage(img,'JPEG',0,-y,pageW,imgH,undefined,'FAST');remaining-=pageH;y+=pageH;}return pdf}
+async function downloadPDF(){const b=$('#downloadBtn');b.disabled=true;b.textContent='Creating PDF…';try{switchView('preview');const pdf=await makePDF();pdf.save(filename());$('#status').textContent='PDF created. Check your Downloads folder.'}catch(e){$('#status').textContent=e.message+' Use Print to save as PDF.'}finally{b.disabled=false;b.textContent='Download PDF'}}
+async function sharePDF(){const b=$('#shareBtn');b.disabled=true;b.textContent='Preparing…';try{switchView('preview');const pdf=await makePDF();const blob=pdf.output('blob');const file=new File([blob],filename(),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Passtela Care Invoice',text:'Please find the invoice attached.'});$('#status').textContent='Share sheet opened.'}else if(navigator.share){await navigator.share({title:'Passtela Care Invoice',text:'Invoice PDF: '+filename()});$('#status').textContent='Your browser can share a link or text, but not PDF files. Use Download PDF to attach the file.'}else{$('#status').textContent='File sharing is not supported in this browser. Download the PDF, then attach it in WhatsApp or email.'}}catch(e){if(e.name!=='AbortError')$('#status').textContent=e.message||'Unable to share. Try Download PDF.'}finally{b.disabled=false;b.textContent='Share PDF'}}
+$('#downloadBtn').addEventListener('click',downloadPDF);$('#shareBtn').addEventListener('click',sharePDF);
+Object.entries(sample).forEach(([k,v])=>{if(k!=='words')fields[k].value=v});renderEditor();update();
+</script>
+</body>
+</html>
